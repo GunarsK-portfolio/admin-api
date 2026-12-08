@@ -30,7 +30,7 @@ RESTful API for managing portfolio content with authentication.
 
 ## Prerequisites
 
-- Go 1.27+
+- Go 1.27.4+
 - Node.js 22+ and npm 11.10+
 - PostgreSQL (or use Docker Compose)
 - auth-service running
@@ -111,7 +111,7 @@ task test:coverage       # Run tests with coverage report
 task clean               # Clean build artifacts
 
 # Code quality
-task format              # Format code with gofmt
+task format              # Format code with golangci-lint fmt
 task tidy                # Tidy go.mod
 task verify              # Verify downloaded dependencies
 task lint                # Run golangci-lint
