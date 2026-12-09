@@ -21,7 +21,7 @@ RESTful API for managing portfolio content with authentication.
 
 ## Tech Stack
 
-- **Language**: Go 1.27.4
+- **Language**: Go 1.27.5
 - **Framework**: Gin
 - **Database**: PostgreSQL (GORM)
 - **Common**: portfolio-common library (shared database utilities, auth middleware)
@@ -30,7 +30,7 @@ RESTful API for managing portfolio content with authentication.
 
 ## Prerequisites
 
-- Go 1.27.4+
+- Go 1.27.5+
 - Node.js 22+ and npm 11.10+
 - PostgreSQL (or use Docker Compose)
 - auth-service running
