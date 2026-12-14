@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/GunarsK-portfolio/admin-api/internal/models"
+	commonrepo "github.com/GunarsK-portfolio/portfolio-common/repository"
 	"github.com/GunarsK-portfolio/portfolio-common/utils"
 )
 
@@ -50,7 +51,7 @@ func (r *repository) UpdatePortfolioProject(ctx context.Context, project *models
 	project.Technologies = nil
 
 	// Update the project fields
-	if err := r.safeUpdate(ctx, project, project.ID); err != nil {
+	if err := r.Update(ctx, project, project.ID); err != nil {
 		return fmt.Errorf("failed to update portfolio project: %w", err)
 	}
 
@@ -66,5 +67,5 @@ func (r *repository) UpdatePortfolioProject(ctx context.Context, project *models
 // - portfolio.project_technologies (links to skills/technologies)
 // Note: Image file in storage.files is NOT deleted (cleanup job handles orphaned files)
 func (r *repository) DeletePortfolioProject(ctx context.Context, id int64) error {
-	return checkRowsAffected(r.db.WithContext(ctx).Delete(&models.PortfolioProject{}, id))
+	return commonrepo.CheckRowsAffected(r.db.WithContext(ctx).Delete(&models.PortfolioProject{}, id))
 }

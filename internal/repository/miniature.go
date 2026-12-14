@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/GunarsK-portfolio/admin-api/internal/models"
+	commonrepo "github.com/GunarsK-portfolio/portfolio-common/repository"
 	"github.com/GunarsK-portfolio/portfolio-common/utils"
 	"gorm.io/gorm"
 )
@@ -65,7 +66,7 @@ func (r *repository) CreateMiniatureProject(ctx context.Context, project *models
 }
 
 func (r *repository) UpdateMiniatureProject(ctx context.Context, project *models.MiniatureProject) error {
-	return r.safeUpdate(ctx, project, project.ID)
+	return r.Update(ctx, project, project.ID)
 }
 
 // DeleteMiniatureProject deletes a miniature project and automatically cascades to:
@@ -74,7 +75,7 @@ func (r *repository) UpdateMiniatureProject(ctx context.Context, project *models
 // - miniatures.miniature_paints (links to paints)
 // Note: Actual files in storage.files are NOT deleted (cleanup job handles orphaned files)
 func (r *repository) DeleteMiniatureProject(ctx context.Context, id int64) error {
-	return checkRowsAffected(r.db.WithContext(ctx).Delete(&models.MiniatureProject{}, id))
+	return commonrepo.CheckRowsAffected(r.db.WithContext(ctx).Delete(&models.MiniatureProject{}, id))
 }
 
 // AddImageToProject links an uploaded file to a miniature project

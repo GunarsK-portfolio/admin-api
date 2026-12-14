@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/GunarsK-portfolio/admin-api/internal/models"
+	commonrepo "github.com/GunarsK-portfolio/portfolio-common/repository"
 )
 
 func (r *repository) GetAllMiniaturePaints(ctx context.Context) ([]models.MiniaturePaint, error) {
@@ -34,9 +35,9 @@ func (r *repository) CreateMiniaturePaint(ctx context.Context, paint *models.Min
 }
 
 func (r *repository) UpdateMiniaturePaint(ctx context.Context, paint *models.MiniaturePaint) error {
-	return r.safeUpdate(ctx, paint, paint.ID)
+	return r.Update(ctx, paint, paint.ID)
 }
 
 func (r *repository) DeleteMiniaturePaint(ctx context.Context, id int64) error {
-	return checkRowsAffected(r.db.WithContext(ctx).Delete(&models.MiniaturePaint{}, id))
+	return commonrepo.CheckRowsAffected(r.db.WithContext(ctx).Delete(&models.MiniaturePaint{}, id))
 }

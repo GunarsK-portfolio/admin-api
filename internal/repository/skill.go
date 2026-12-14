@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/GunarsK-portfolio/admin-api/internal/models"
+	commonrepo "github.com/GunarsK-portfolio/portfolio-common/repository"
 )
 
 // Skills
@@ -36,11 +37,11 @@ func (r *repository) CreateSkill(ctx context.Context, skill *models.Skill) error
 }
 
 func (r *repository) UpdateSkill(ctx context.Context, skill *models.Skill) error {
-	return r.safeUpdate(ctx, skill, skill.ID)
+	return r.Update(ctx, skill, skill.ID)
 }
 
 func (r *repository) DeleteSkill(ctx context.Context, id int64) error {
-	return checkRowsAffected(r.db.WithContext(ctx).Delete(&models.Skill{}, id))
+	return commonrepo.CheckRowsAffected(r.db.WithContext(ctx).Delete(&models.Skill{}, id))
 }
 
 // Skill Types
@@ -72,9 +73,9 @@ func (r *repository) CreateSkillType(ctx context.Context, skillType *models.Skil
 }
 
 func (r *repository) UpdateSkillType(ctx context.Context, skillType *models.SkillType) error {
-	return r.safeUpdate(ctx, skillType, skillType.ID)
+	return r.Update(ctx, skillType, skillType.ID)
 }
 
 func (r *repository) DeleteSkillType(ctx context.Context, id int64) error {
-	return checkRowsAffected(r.db.WithContext(ctx).Delete(&models.SkillType{}, id))
+	return commonrepo.CheckRowsAffected(r.db.WithContext(ctx).Delete(&models.SkillType{}, id))
 }

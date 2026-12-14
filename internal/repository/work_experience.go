@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/GunarsK-portfolio/admin-api/internal/models"
+	commonrepo "github.com/GunarsK-portfolio/portfolio-common/repository"
 )
 
 func (r *repository) GetAllWorkExperience(ctx context.Context) ([]models.WorkExperience, error) {
@@ -34,9 +35,9 @@ func (r *repository) CreateWorkExperience(ctx context.Context, exp *models.WorkE
 }
 
 func (r *repository) UpdateWorkExperience(ctx context.Context, exp *models.WorkExperience) error {
-	return r.safeUpdate(ctx, exp, exp.ID)
+	return r.Update(ctx, exp, exp.ID)
 }
 
 func (r *repository) DeleteWorkExperience(ctx context.Context, id int64) error {
-	return checkRowsAffected(r.db.WithContext(ctx).Delete(&models.WorkExperience{}, id))
+	return commonrepo.CheckRowsAffected(r.db.WithContext(ctx).Delete(&models.WorkExperience{}, id))
 }

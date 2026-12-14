@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/GunarsK-portfolio/admin-api/internal/models"
+	commonrepo "github.com/GunarsK-portfolio/portfolio-common/repository"
 	"github.com/GunarsK-portfolio/portfolio-common/utils"
 )
 
@@ -51,9 +52,9 @@ func (r *repository) CreateMiniatureTheme(ctx context.Context, theme *models.Min
 }
 
 func (r *repository) UpdateMiniatureTheme(ctx context.Context, theme *models.MiniatureTheme) error {
-	return r.safeUpdate(ctx, theme, theme.ID)
+	return r.Update(ctx, theme, theme.ID)
 }
 
 func (r *repository) DeleteMiniatureTheme(ctx context.Context, id int64) error {
-	return checkRowsAffected(r.db.WithContext(ctx).Delete(&models.MiniatureTheme{}, id))
+	return commonrepo.CheckRowsAffected(r.db.WithContext(ctx).Delete(&models.MiniatureTheme{}, id))
 }
