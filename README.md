@@ -130,8 +130,8 @@ go test ./...                                # Test
 
 Base URL: `http://localhost:8083/api/v1`
 
-All endpoints (except the health and liveness checks) require JWT
-authentication via `Authorization: Bearer <token>` header.
+Every endpoint under the base URL requires a JWT, sent as the `access_token`
+cookie or an `Authorization: Bearer <token>` header.
 
 ### Health Check
 
@@ -242,11 +242,13 @@ When running, Swagger UI is available at:
 This API validates JWT tokens issued by auth-service using the
 portfolio-common auth middleware. The middleware:
 
-1. Extracts token from `Authorization: Bearer <token>` header
+1. Extracts the token from the `access_token` cookie, else the
+   `Authorization: Bearer <token>` header
 2. Validates the token locally with the shared `JWT_SECRET`
 3. Injects user information into request context
 
-All endpoints except `/health` and `/livez` require authentication.
+Only the `/api/v1` routes require authentication; `/health`, `/livez`,
+`/metrics` and `/swagger` do not.
 
 ## Integration
 
