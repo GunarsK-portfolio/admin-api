@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/GunarsK-portfolio/admin-api/internal/models"
+	commonrepo "github.com/GunarsK-portfolio/portfolio-common/repository"
 )
 
 func (r *repository) GetAllCertifications(ctx context.Context) ([]models.Certification, error) {
@@ -33,9 +34,9 @@ func (r *repository) CreateCertification(ctx context.Context, cert *models.Certi
 }
 
 func (r *repository) UpdateCertification(ctx context.Context, cert *models.Certification) error {
-	return r.safeUpdate(ctx, cert, cert.ID)
+	return r.Update(ctx, cert, cert.ID)
 }
 
 func (r *repository) DeleteCertification(ctx context.Context, id int64) error {
-	return checkRowsAffected(r.db.WithContext(ctx).Delete(&models.Certification{}, id))
+	return commonrepo.CheckRowsAffected(r.db.WithContext(ctx).Delete(&models.Certification{}, id))
 }

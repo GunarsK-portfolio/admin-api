@@ -96,11 +96,3 @@ func New(db *gorm.DB, filesAPIURL string) Repository {
 		SafeUpdater: commonrepo.NewSafeUpdater(db),
 	}
 }
-
-// checkRowsAffected wraps the common helper
-var checkRowsAffected = commonrepo.CheckRowsAffected
-
-// safeUpdate wraps SafeUpdater.Update for backward compatibility
-func (r *repository) safeUpdate(ctx context.Context, model interface{}, id int64) error {
-	return r.Update(ctx, model, id)
-}

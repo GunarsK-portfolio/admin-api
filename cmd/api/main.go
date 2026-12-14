@@ -76,7 +76,7 @@ func main() {
 	router.Use(logger.RequestLogger(appLogger))
 	router.Use(metricsCollector.Middleware())
 
-	routes.Setup(router, handler, cfg, metricsCollector, healthAgg)
+	routes.Setup(router, handler, cfg, healthAgg)
 
 	appLogger.Info("Admin API ready", "port", cfg.ServiceConfig.Port, "environment", os.Getenv("ENVIRONMENT"))
 

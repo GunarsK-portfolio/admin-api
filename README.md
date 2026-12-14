@@ -10,7 +10,7 @@ RESTful API for managing portfolio content with authentication.
 ## Features
 
 - Full CRUD operations for portfolio content
-- JWT authentication via auth-service
+- JWT authentication with auth-service tokens
 - Profile, work experience, and certifications management
 - Skills and skill types management
 - Portfolio projects management
@@ -25,7 +25,7 @@ RESTful API for managing portfolio content with authentication.
 - **Framework**: Gin
 - **Database**: PostgreSQL (GORM)
 - **Common**: portfolio-common library (shared database utilities, auth middleware)
-- **Auth**: JWT validation via auth-service
+- **Auth**: local JWT validation of auth-service tokens
 - **Documentation**: Swagger/OpenAPI
 
 ## Prerequisites
@@ -44,12 +44,9 @@ admin-api/
 ├── internal/
 │   ├── config/           # Configuration
 │   ├── handlers/         # HTTP handlers
-│   ├── middleware/       # Custom middleware
 │   ├── models/           # Data models
 │   ├── repository/       # Data access layer
-│   ├── routes/           # Route definitions
-│   ├── service/          # Business logic
-│   └── storage/          # Storage utilities
+│   └── routes/           # Route definitions
 └── docs/                 # Swagger documentation
 ```
 
@@ -63,23 +60,11 @@ docker compose up -d
 
 ### Local Development
 
-1. Copy environment file:
+1. Generate `.env` from `.env.example` with the shared credentials:
 
 ```bash
-cp .env.example .env
-```
-
-1. Update `.env` with your configuration:
-
-```env
-PORT=8083
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=portfolio_admin
-DB_PASSWORD=portfolio_admin_dev_pass
-DB_NAME=portfolio
-AUTH_SERVICE_URL=http://localhost:8084/api/v1
-FILES_API_URL=http://localhost:8085/api/v1
+# From infrastructure directory
+task env:sync
 ```
 
 1. Start infrastructure and auth-service (if not running):
@@ -145,12 +130,13 @@ go test ./...                                # Test
 
 Base URL: `http://localhost:8083/api/v1`
 
-All endpoints (except health check) require JWT authentication via
-`Authorization: Bearer <token>` header.
+Every endpoint under the base URL requires a JWT, sent as the `access_token`
+cookie or an `Authorization: Bearer <token>` header.
 
 ### Health Check
 
 - `GET /health` - Service health status
+- `GET /livez` - Liveness, answers 200 without checking dependencies
 
 ### Portfolio Domain
 
@@ -249,7 +235,6 @@ When running, Swagger UI is available at:
 | `DB_PASSWORD` | Database password | `portfolio_admin_dev_pass` |
 | `DB_NAME` | Database name | `portfolio` |
 | `DB_SSLMODE` | PostgreSQL SSL mode | `disable` |
-| `AUTH_SERVICE_URL` | Auth service URL | `http://localhost:8084/api/v1` |
 | `FILES_API_URL` | Files API URL (file URLs) | `http://localhost:8085/api/v1` |
 
 ## Authentication
@@ -257,11 +242,13 @@ When running, Swagger UI is available at:
 This API validates JWT tokens issued by auth-service using the
 portfolio-common auth middleware. The middleware:
 
-1. Extracts token from `Authorization: Bearer <token>` header
-2. Validates token with auth-service
+1. Extracts the token from the `access_token` cookie, else the
+   `Authorization: Bearer <token>` header
+2. Validates the token locally with the shared `JWT_SECRET`
 3. Injects user information into request context
 
-All endpoints except `/health` require authentication.
+Only the `/api/v1` routes require authentication; `/health`, `/livez`,
+`/metrics` and `/swagger` do not.
 
 ## Integration
 
