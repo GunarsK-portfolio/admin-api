@@ -204,6 +204,9 @@ definitions:
         type: string
       role:
         type: string
+      slug:
+        maxLength: 100
+        type: string
       startDate:
         type: string
       teamSize:
@@ -217,6 +220,7 @@ definitions:
       updatedAt:
         type: string
     required:
+    - slug
     - title
     type: object
   github_com_GunarsK-portfolio_admin-api_internal_models.Profile:
@@ -225,6 +229,8 @@ definitions:
         $ref: '#/definitions/github_com_GunarsK-portfolio_portfolio-common_models.StorageFile'
       avatarFileId:
         type: integer
+      bio:
+        type: string
       createdAt:
         type: string
       email:
@@ -233,6 +239,9 @@ definitions:
         type: string
       id:
         type: integer
+      interests:
+        maxLength: 200
+        type: string
       linkedin:
         type: string
       location:
@@ -241,11 +250,8 @@ definitions:
         type: string
       phone:
         type: string
-      resumeFile:
-        $ref: '#/definitions/github_com_GunarsK-portfolio_portfolio-common_models.StorageFile'
-      resumeFileId:
-        type: integer
-      tagline:
+      specialty:
+        maxLength: 200
         type: string
       title:
         type: string
@@ -710,6 +716,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
         "500":
           description: Internal Server Error
           schema:
@@ -847,6 +859,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
         "500":
           description: Internal Server Error
           schema:
@@ -918,6 +936,12 @@ paths:
             type: object
         "401":
           description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties:
               type: string
@@ -1053,6 +1077,12 @@ paths:
             type: object
         "404":
           description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties:
               type: string
@@ -1321,6 +1351,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
         "500":
           description: Internal Server Error
           schema:
@@ -1452,6 +1488,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
       security:
       - BearerAuth: []
       summary: Update miniature theme
@@ -1516,6 +1558,12 @@ paths:
             type: object
         "401":
           description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties:
               type: string
@@ -1647,6 +1695,12 @@ paths:
             type: object
         "404":
           description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties:
               type: string
@@ -1981,64 +2035,6 @@ paths:
       summary: Update profile avatar
       tags:
       - Portfolio - Profile
-  /portfolio/profile/resume:
-    delete:
-      description: Remove profile resume (sets resume_file_id to NULL)
-      responses:
-        "204":
-          description: No Content
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      security:
-      - BearerAuth: []
-      summary: Delete profile resume
-      tags:
-      - Portfolio - Profile
-    put:
-      consumes:
-      - application/json
-      description: Update profile resume by file ID
-      parameters:
-      - description: File ID
-        in: body
-        name: fileId
-        required: true
-        schema:
-          properties:
-            fileId:
-              format: int64
-              type: integer
-          type: object
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "400":
-          description: Bad Request
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-        "401":
-          description: Unauthorized
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      security:
-      - BearerAuth: []
-      summary: Update profile resume
-      tags:
-      - Portfolio - Profile
   /portfolio/projects:
     get:
       description: Get all portfolio projects
@@ -2098,6 +2094,12 @@ paths:
             type: object
         "401":
           description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties:
               type: string
@@ -2236,6 +2238,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
       security:
       - BearerAuth: []
       summary: Update portfolio project
@@ -2300,6 +2308,12 @@ paths:
             type: object
         "401":
           description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties:
               type: string
@@ -2435,6 +2449,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
       security:
       - BearerAuth: []
       summary: Update skill type
@@ -2499,6 +2519,12 @@ paths:
             type: object
         "401":
           description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties:
               type: string
@@ -2630,6 +2656,12 @@ paths:
             type: object
         "404":
           description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties:
               type: string
