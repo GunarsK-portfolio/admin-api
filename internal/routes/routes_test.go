@@ -30,8 +30,6 @@ type mockRepository struct {
 	updateProfileFunc       func(ctx context.Context, profile *models.Profile) error
 	updateProfileAvatarFunc func(ctx context.Context, fileID int64) error
 	deleteProfileAvatarFunc func(ctx context.Context) error
-	updateProfileResumeFunc func(ctx context.Context, fileID int64) error
-	deleteProfileResumeFunc func(ctx context.Context) error
 
 	// Work Experience
 	getAllWorkExperienceFunc  func(ctx context.Context) ([]models.WorkExperience, error)
@@ -124,20 +122,6 @@ func (m *mockRepository) UpdateProfileAvatar(ctx context.Context, fileID int64) 
 func (m *mockRepository) DeleteProfileAvatar(ctx context.Context) error {
 	if m.deleteProfileAvatarFunc != nil {
 		return m.deleteProfileAvatarFunc(ctx)
-	}
-	return nil
-}
-
-func (m *mockRepository) UpdateProfileResume(ctx context.Context, fileID int64) error {
-	if m.updateProfileResumeFunc != nil {
-		return m.updateProfileResumeFunc(ctx, fileID)
-	}
-	return nil
-}
-
-func (m *mockRepository) DeleteProfileResume(ctx context.Context) error {
-	if m.deleteProfileResumeFunc != nil {
-		return m.deleteProfileResumeFunc(ctx)
 	}
 	return nil
 }
@@ -498,8 +482,6 @@ func setupRouterWithScopes(t *testing.T, scopes map[string]string) *gin.Engine {
 			portfolio.PUT("/profile", common.RequirePermission(common.ResourceProfile, common.LevelEdit), handler.UpdateProfile)
 			portfolio.PUT("/profile/avatar", common.RequirePermission(common.ResourceProfile, common.LevelEdit), handler.UpdateProfileAvatar)
 			portfolio.DELETE("/profile/avatar", common.RequirePermission(common.ResourceProfile, common.LevelDelete), handler.DeleteProfileAvatar)
-			portfolio.PUT("/profile/resume", common.RequirePermission(common.ResourceProfile, common.LevelEdit), handler.UpdateProfileResume)
-			portfolio.DELETE("/profile/resume", common.RequirePermission(common.ResourceProfile, common.LevelDelete), handler.DeleteProfileResume)
 
 			portfolio.GET("/experience", common.RequirePermission(common.ResourceExperience, common.LevelRead), handler.GetAllWorkExperience)
 			portfolio.POST("/experience", common.RequirePermission(common.ResourceExperience, common.LevelEdit), handler.CreateWorkExperience)
@@ -594,8 +576,6 @@ var portfolioRoutes = []routePermission{
 	{"PUT", "/api/v1/portfolio/profile", common.ResourceProfile, common.LevelEdit},
 	{"PUT", "/api/v1/portfolio/profile/avatar", common.ResourceProfile, common.LevelEdit},
 	{"DELETE", "/api/v1/portfolio/profile/avatar", common.ResourceProfile, common.LevelDelete},
-	{"PUT", "/api/v1/portfolio/profile/resume", common.ResourceProfile, common.LevelEdit},
-	{"DELETE", "/api/v1/portfolio/profile/resume", common.ResourceProfile, common.LevelDelete},
 	// Work Experience
 	{"GET", "/api/v1/portfolio/experience", common.ResourceExperience, common.LevelRead},
 	{"POST", "/api/v1/portfolio/experience", common.ResourceExperience, common.LevelEdit},

@@ -70,6 +70,7 @@ func (h *Handler) GetMiniaturePaintByID(c *gin.Context) {
 // @Success 201 {object} models.MiniaturePaint
 // @Header 201 {string} Location "URL of the created resource"
 // @Failure 400 {object} map[string]string
+// @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /miniatures/paints [post]
@@ -101,6 +102,7 @@ func (h *Handler) CreateMiniaturePaint(c *gin.Context) {
 // @Success 200 {object} models.MiniaturePaint
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
+// @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /miniatures/paints/{id} [put]

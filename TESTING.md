@@ -3,7 +3,7 @@
 ## Overview
 
 The admin-api uses Go's standard `testing` package with httptest for handler
-and route-level unit tests. **214 tests total** across handlers and routes.
+and route-level unit tests. **208 tests total** across handlers and routes.
 
 ## Quick Commands
 
@@ -36,15 +36,17 @@ go test -v -run Permission ./internal/routes/
 
 ## Test Files
 
-### `internal/handlers/handler_test.go` - 81 tests
+### `internal/handlers/handler_test.go` - 87 tests
 
 | Category | Tests | Coverage |
 | -------- | ----- | -------- |
+| Profile | 2 | Update saves specialty and interests, rejects one over 200 characters |
+| Portfolio Projects | 4 | Create, invalid slugs (400), duplicate slug (409), Update with an invalid slug |
 | Certifications | 16 | GetAll, GetByID, Create, Update, Delete + errors |
-| Skills | 18 | GetAll, GetByID, Create, Update, Delete + errors |
+| Skills | 17 | GetAll, GetByID, Create, Update, Delete + errors |
 | Skill Types | 6 | GetAll, GetByID, Create, Update, Delete |
-| Work Experience | 18 | GetAll, GetByID, Create, Update, Delete + errors |
-| Miniature Projects | 14 | GetAll, GetByID, Create, Update, Delete + errors |
+| Work Experience | 17 | GetAll, GetByID, Create, Update, Delete + errors |
+| Miniature Projects | 13 | GetAll, GetByID, Create, Update, Delete + errors |
 | Miniature Techniques | 2 | GetAll + error |
 | Project Associations | 4 | SetTechniques, SetPaints + invalid ID |
 | Add Image to Project | 3 | Success, InvalidID, MissingFileID |
@@ -52,19 +54,19 @@ go test -v -run Permission ./internal/routes/
 | ID Validation | 1 | Table-driven invalid ID format tests |
 | Constructor | 1 | Handler initialization |
 
-### `internal/routes/routes_test.go` - 133 tests
+### `internal/routes/routes_test.go` - 121 tests
 
 | Category | Tests | Coverage |
 | -------- | ----- | -------- |
-| Portfolio Routes Forbidden | 31 | All portfolio routes return 403 without permission |
-| Portfolio Routes Allowed | 31 | All portfolio routes accessible with correct permission |
+| Portfolio Routes Forbidden | 29 | All portfolio routes return 403 without permission |
+| Portfolio Routes Allowed | 29 | All portfolio routes accessible with correct permission |
 | Miniatures Routes Forbidden | 19 | All miniature routes return 403 without permission |
 | Miniatures Routes Allowed | 19 | All miniature routes accessible with correct permission |
 | Files Routes Forbidden | 1 | DELETE /files/:id returns 403 without permission |
 | Files Routes Allowed | 1 | DELETE /files/:id accessible with delete permission |
 | Permission Hierarchy | 10 | delete > edit > read > none hierarchy |
 | Cross-Resource Permissions | 1 | Resource isolation (profile:delete ≠ experience:read) |
-| Multiple Resource Permissions | 8 | Mixed permission levels across resources |
+| Multiple Resource Permissions | 9 | Mixed permission levels across resources |
 | No Scopes | 1 | Returns 401 Unauthorized when scopes missing |
 | Invalid Scopes Format | 1 | Returns 500 when scopes is wrong type |
 | Repository Error Propagation | 1 | Handler errors pass through middleware |
@@ -130,6 +132,7 @@ router := setupRouterWithScopes(t, scopes)
 - Not found errors (404)
 - Invalid ID format (400)
 - Validation errors (400)
+- Duplicate unique value (409)
 
 ### RBAC Cases (routes_test.go)
 

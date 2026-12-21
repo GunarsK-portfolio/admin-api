@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"regexp"
 	"strconv"
 
 	commonHandlers "github.com/GunarsK-portfolio/portfolio-common/handlers"
@@ -9,6 +10,22 @@ import (
 	"github.com/GunarsK-portfolio/admin-api/internal/models"
 	"github.com/gin-gonic/gin"
 )
+
+// slugPattern is the database's check on portfolio_projects.slug
+var slugPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+
+// bindPortfolioProject binds the request's project and answers 400 for invalid JSON or slug
+func bindPortfolioProject(c *gin.Context, project *models.PortfolioProject) bool {
+	if err := c.ShouldBindJSON(project); err != nil {
+		commonHandlers.RespondError(c, http.StatusBadRequest, err.Error())
+		return false
+	}
+	if !slugPattern.MatchString(project.Slug) {
+		commonHandlers.RespondError(c, http.StatusBadRequest, "slug must be lower-case letters and digits, words joined by single hyphens")
+		return false
+	}
+	return true
+}
 
 // GetAllPortfolioProjects godoc
 // @Summary Get all portfolio projects
@@ -70,13 +87,13 @@ func (h *Handler) GetPortfolioProjectByID(c *gin.Context) {
 // @Success 201 {object} models.PortfolioProject
 // @Header 201 {string} Location "URL of the created resource"
 // @Failure 400 {object} map[string]string
+// @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /portfolio/projects [post]
 func (h *Handler) CreatePortfolioProject(c *gin.Context) {
 	var project models.PortfolioProject
-	if err := c.ShouldBindJSON(&project); err != nil {
-		commonHandlers.RespondError(c, http.StatusBadRequest, err.Error())
+	if !bindPortfolioProject(c, &project) {
 		return
 	}
 
@@ -101,6 +118,7 @@ func (h *Handler) CreatePortfolioProject(c *gin.Context) {
 // @Success 200 {object} models.PortfolioProject
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
+// @Failure 409 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /portfolio/projects/{id} [put]
 func (h *Handler) UpdatePortfolioProject(c *gin.Context) {
@@ -111,8 +129,7 @@ func (h *Handler) UpdatePortfolioProject(c *gin.Context) {
 	}
 
 	var project models.PortfolioProject
-	if err := c.ShouldBindJSON(&project); err != nil {
-		commonHandlers.RespondError(c, http.StatusBadRequest, err.Error())
+	if !bindPortfolioProject(c, &project) {
 		return
 	}
 

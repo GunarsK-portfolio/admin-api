@@ -14,8 +14,6 @@ type Repository interface {
 	UpdateProfile(ctx context.Context, profile *models.Profile) error
 	UpdateProfileAvatar(ctx context.Context, fileID int64) error
 	DeleteProfileAvatar(ctx context.Context) error
-	UpdateProfileResume(ctx context.Context, fileID int64) error
-	DeleteProfileResume(ctx context.Context) error
 
 	// Work Experience
 	GetAllWorkExperience(ctx context.Context) ([]models.WorkExperience, error)

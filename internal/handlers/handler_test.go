@@ -5,13 +5,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/GunarsK-portfolio/admin-api/internal/models"
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
 )
 
@@ -30,6 +33,8 @@ const (
 	testCompanyName   = "Acme Corp"
 	testPosition      = "Senior Developer"
 	testStartDate     = "2020-01-01"
+	testProjectTitle  = "Portfolio Website"
+	testProjectSlug   = "portfolio-website"
 )
 
 // =============================================================================
@@ -42,8 +47,6 @@ type mockRepository struct {
 	updateProfileFunc       func(ctx context.Context, profile *models.Profile) error
 	updateProfileAvatarFunc func(ctx context.Context, fileID int64) error
 	deleteProfileAvatarFunc func(ctx context.Context) error
-	updateProfileResumeFunc func(ctx context.Context, fileID int64) error
-	deleteProfileResumeFunc func(ctx context.Context) error
 
 	// Work Experience
 	getAllWorkExperienceFunc  func(ctx context.Context) ([]models.WorkExperience, error)
@@ -136,20 +139,6 @@ func (m *mockRepository) UpdateProfileAvatar(ctx context.Context, fileID int64) 
 func (m *mockRepository) DeleteProfileAvatar(ctx context.Context) error {
 	if m.deleteProfileAvatarFunc != nil {
 		return m.deleteProfileAvatarFunc(ctx)
-	}
-	return errors.New("not implemented")
-}
-
-func (m *mockRepository) UpdateProfileResume(ctx context.Context, fileID int64) error {
-	if m.updateProfileResumeFunc != nil {
-		return m.updateProfileResumeFunc(ctx, fileID)
-	}
-	return errors.New("not implemented")
-}
-
-func (m *mockRepository) DeleteProfileResume(ctx context.Context) error {
-	if m.deleteProfileResumeFunc != nil {
-		return m.deleteProfileResumeFunc(ctx)
 	}
 	return errors.New("not implemented")
 }
@@ -501,12 +490,13 @@ func setupTestRouter(t *testing.T) *gin.Engine {
 }
 
 func createTestCertification() models.Certification {
+	credentialID := testCertBadgeID
 	return models.Certification{
 		ID:            1,
 		Name:          testCertName,
 		Issuer:        testCertIssuer,
 		IssueDate:     testCertIssueDate,
-		CredentialID:  testCertBadgeID,
+		CredentialID:  &credentialID,
 		CredentialURL: testCertBadgeURL,
 		CreatedAt:     time.Now(),
 		UpdatedAt:     time.Now(),
@@ -2144,5 +2134,135 @@ func TestAddImageToProject_MissingFileID(t *testing.T) {
 
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("AddImageToProject() status = %d, want %d", w.Code, http.StatusBadRequest)
+	}
+}
+
+// =============================================================================
+// Profile Handler Tests
+// =============================================================================
+
+func TestUpdateProfile_SavesSpecialtyAndInterests(t *testing.T) {
+	handler, mockRepo := setupTestHandler(t)
+	router := setupTestRouter(t)
+	router.PUT("/profile", handler.UpdateProfile)
+
+	var saved *models.Profile
+	mockRepo.updateProfileFunc = func(ctx context.Context, profile *models.Profile) error {
+		saved = profile
+		return nil
+	}
+
+	w := performRequest(t, router, "PUT", "/profile", map[string]interface{}{
+		"name":      "John Doe",
+		"specialty": "Backend services",
+		"interests": "Miniature painting",
+	})
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("UpdateProfile() status = %d, want %d", w.Code, http.StatusOK)
+	}
+	if saved.Specialty != "Backend services" || saved.Interests != "Miniature painting" {
+		t.Errorf("UpdateProfile() saved specialty %q, interests %q", saved.Specialty, saved.Interests)
+	}
+}
+
+func TestUpdateProfile_SpecialtyTooLong(t *testing.T) {
+	handler, _ := setupTestHandler(t)
+	router := setupTestRouter(t)
+	router.PUT("/profile", handler.UpdateProfile)
+
+	w := performRequest(t, router, "PUT", "/profile", map[string]interface{}{
+		"name":      "John Doe",
+		"specialty": strings.Repeat("a", 201),
+	})
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("UpdateProfile() status = %d, want %d", w.Code, http.StatusBadRequest)
+	}
+}
+
+// =============================================================================
+// Portfolio Project Handler Tests
+// =============================================================================
+
+func TestCreatePortfolioProject_Success(t *testing.T) {
+	handler, mockRepo := setupTestHandler(t)
+	router := setupTestRouter(t)
+	router.POST("/projects", handler.CreatePortfolioProject)
+
+	mockRepo.createPortfolioProjectFunc = func(ctx context.Context, project *models.PortfolioProject) error {
+		project.ID = 1
+		return nil
+	}
+
+	w := performRequest(t, router, "POST", "/projects", map[string]interface{}{
+		"title": testProjectTitle,
+		"slug":  testProjectSlug,
+	})
+
+	if w.Code != http.StatusCreated {
+		t.Errorf("CreatePortfolioProject() status = %d, want %d", w.Code, http.StatusCreated)
+	}
+}
+
+func TestCreatePortfolioProject_InvalidSlug(t *testing.T) {
+	handler, _ := setupTestHandler(t)
+	router := setupTestRouter(t)
+	router.POST("/projects", handler.CreatePortfolioProject)
+
+	for _, slug := range []string{"", "Portfolio", "two--hyphens", "-leading", "trailing-", "with space", "ünïcode"} {
+		t.Run(slug, func(t *testing.T) {
+			w := performRequest(t, router, "POST", "/projects", map[string]interface{}{
+				"title": testProjectTitle,
+				"slug":  slug,
+			})
+
+			if w.Code != http.StatusBadRequest {
+				t.Errorf("CreatePortfolioProject(%q) status = %d, want %d", slug, w.Code, http.StatusBadRequest)
+			}
+			if !strings.Contains(strings.ToLower(w.Body.String()), "slug") {
+				t.Errorf("CreatePortfolioProject(%q) error %s does not name the slug", slug, w.Body.String())
+			}
+		})
+	}
+}
+
+func TestCreatePortfolioProject_DuplicateSlug(t *testing.T) {
+	handler, mockRepo := setupTestHandler(t)
+	router := setupTestRouter(t)
+	router.POST("/projects", handler.CreatePortfolioProject)
+
+	mockRepo.createPortfolioProjectFunc = func(ctx context.Context, project *models.PortfolioProject) error {
+		return fmt.Errorf("failed to create portfolio project: %w", &pgconn.PgError{
+			Code:   "23505",
+			Detail: "Key (slug)=(portfolio-website) already exists.",
+		})
+	}
+
+	w := performRequest(t, router, "POST", "/projects", map[string]interface{}{
+		"title": testProjectTitle,
+		"slug":  testProjectSlug,
+	})
+
+	if w.Code != http.StatusConflict {
+		t.Errorf("CreatePortfolioProject() status = %d, want %d", w.Code, http.StatusConflict)
+	}
+	if !strings.Contains(w.Body.String(), "slug already exists") {
+		t.Errorf("CreatePortfolioProject() body = %s, want it to say the slug already exists", w.Body.String())
+	}
+}
+
+func TestUpdatePortfolioProject_InvalidSlug(t *testing.T) {
+	handler, _ := setupTestHandler(t)
+	router := setupTestRouter(t)
+	router.PUT("/projects/:id", handler.UpdatePortfolioProject)
+
+	w := performRequest(t, router, "PUT", "/projects/1", map[string]interface{}{
+		"title": testProjectTitle,
+		"slug":  "Not A Slug",
+	})
+
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("UpdatePortfolioProject() status = %d, want %d", w.Code, http.StatusBadRequest)
 	}
 }
