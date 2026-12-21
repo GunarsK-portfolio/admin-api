@@ -72,7 +72,6 @@ func (h *Handler) GetSkillByID(c *gin.Context) {
 // @Success 201 {object} models.Skill
 // @Header 201 {string} Location "URL of the created resource"
 // @Failure 400 {object} map[string]string
-// @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /portfolio/skills [post]
@@ -104,7 +103,6 @@ func (h *Handler) CreateSkill(c *gin.Context) {
 // @Success 200 {object} models.Skill
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
-// @Failure 409 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /portfolio/skills/{id} [put]
 func (h *Handler) UpdateSkill(c *gin.Context) {
@@ -217,7 +215,6 @@ func (h *Handler) GetSkillTypeByID(c *gin.Context) {
 // @Success 201 {object} models.SkillType
 // @Header 201 {string} Location "URL of the created resource"
 // @Failure 400 {object} map[string]string
-// @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /portfolio/skill-types [post]
@@ -249,7 +246,6 @@ func (h *Handler) CreateSkillType(c *gin.Context) {
 // @Success 200 {object} models.SkillType
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
-// @Failure 409 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /portfolio/skill-types/{id} [put]
 func (h *Handler) UpdateSkillType(c *gin.Context) {

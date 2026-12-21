@@ -77,7 +77,6 @@ type miniatureProjectRequest struct {
 // @Success 201 {object} models.MiniatureProject
 // @Header 201 {string} Location "URL of the created resource"
 // @Failure 400 {object} map[string]string
-// @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /miniatures/projects [post]
@@ -132,7 +131,6 @@ func (h *Handler) CreateMiniatureProject(c *gin.Context) {
 // @Success 200 {object} models.MiniatureProject
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
-// @Failure 409 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /miniatures/projects/{id} [put]
 func (h *Handler) UpdateMiniatureProject(c *gin.Context) {

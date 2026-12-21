@@ -148,6 +148,8 @@ All portfolio endpoints are under `/portfolio` path.
 - `PUT /portfolio/profile` - Update profile
 - `PUT /portfolio/profile/avatar` - Update profile avatar (by file ID)
 - `DELETE /portfolio/profile/avatar` - Remove profile avatar
+- `PUT /portfolio/profile/resume` - Update profile resume (by file ID)
+- `DELETE /portfolio/profile/resume` - Remove profile resume
 
 #### Work Experience
 
@@ -212,7 +214,7 @@ All miniature endpoints are under `/miniatures` path.
 ### Files
 
 Generic file deletion endpoint (works for all file types: avatars,
-project images, miniature images).
+resumes, project images, miniature images).
 
 - `DELETE /files/:id` - Delete file by ID (removes file record and associations)
 

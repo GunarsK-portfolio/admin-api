@@ -70,7 +70,6 @@ func (h *Handler) GetMiniatureThemeByID(c *gin.Context) {
 // @Success 201 {object} models.MiniatureTheme
 // @Header 201 {string} Location "URL of the created resource"
 // @Failure 400 {object} map[string]string
-// @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /miniatures/themes [post]
@@ -102,7 +101,6 @@ func (h *Handler) CreateMiniatureTheme(c *gin.Context) {
 // @Success 200 {object} models.MiniatureTheme
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
-// @Failure 409 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Router /miniatures/themes/{id} [put]
 func (h *Handler) UpdateMiniatureTheme(c *gin.Context) {
